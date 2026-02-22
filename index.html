@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>EDITH AI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+
+/* =========================
+GLOBAL
+========================= */
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+
+font-family:'Inter',sans-serif;
+background:#000;
+color:#fff;
+
+height:100vh;
+overflow:hidden;
+
+}
+
+
+/* =========================
+LOADING SCREEN
+========================= */
+
+#loadingScreen{
+
+position:fixed;
+width:100%;
+height:100%;
+
+display:flex;
+flex-direction:column;
+
+align-items:center;
+justify-content:center;
+
+background:#000;
+
+background-image:
+radial-gradient(circle at center,
+rgba(255,255,255,0.08) 0%,
+rgba(0,0,0,0) 60%);
+
+z-index:999;
+}
+
+
+/* Brain */
+
+.brain{
+
+width:clamp(80px,15vw,140px);
+height:clamp(80px,15vw,140px);
+
+stroke:white;
+stroke-width:2;
+fill:none;
+
+filter: drop-shadow(0 0 15px rgba(255,255,255,0.3));
+
+animation:pulse 3s infinite ease-in-out;
+}
+
+
+.node{
+
+fill:white;
+filter: drop-shadow(0 0 10px rgba(255,255,255,0.6));
+
+animation:nodeGlow 2s infinite alternate;
+}
+
+
+/* EDITH text */
+
+.edith{
+
+margin-top:32px;
+
+font-size:clamp(28px,5vw,48px);
+
+letter-spacing:8px;
+
+font-weight:600;
+
+animation:fadeUp 1s ease forwards;
+}
+
+
+/* dots */
+
+.dots{
+
+margin-top:24px;
+display:flex;
+gap:8px;
+}
+
+.dot{
+
+width:8px;
+height:8px;
+
+background:white;
+border-radius:50%;
+
+animation:dotFade 1.5s infinite;
+}
+
+.dot:nth-child(2){animation-delay:0.3s;}
+.dot:nth-child(3){animation-delay:0.6s;}
+
+
+/* loading bar */
+
+.loading-bar-container{
+
+position:fixed;
+bottom:0;
+left:0;
+
+width:100%;
+height:3px;
+
+background:rgba(255,255,255,0.1);
+}
+
+.loading-bar{
+
+height:100%;
+width:0;
+
+background:white;
+
+animation:loading 4s ease forwards;
+
+box-shadow:0 0 10px white;
+}
+
+
+/* =========================
+CHAT APP
+========================= */
+
+#chatApp{
+
+position:absolute;
+
+width:100%;
+height:100%;
+
+display:none;
+
+flex-direction:row;
+
+animation:fadeIn 1s ease;
+}
+
+
+/* sidebar */
+
+.sidebar{
+
+width:clamp(0px,20vw,260px);
+
+background:#0a0a0a;
+
+padding:20px;
+
+border-right:1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar h2{
+
+letter-spacing:6px;
+font-weight:600;
+}
+
+
+/* chat */
+
+.chat-container{
+
+flex:1;
+
+display:flex;
+flex-direction:column;
+
+background:
+radial-gradient(circle at center,
+rgba(255,255,255,0.03),
+transparent 60%);
+}
+
+
+/* messages */
+
+.messages{
+
+flex:1;
+
+overflow:auto;
+
+padding:20px;
+
+max-width:800px;
+width:100%;
+
+margin:auto;
+}
+
+
+.message{
+
+max-width:75%;
+
+padding:12px 16px;
+
+border-radius:18px;
+
+margin-bottom:12px;
+
+animation:messageIn 0.3s ease;
+}
+
+.bot{
+
+background:#111;
+}
+
+.user{
+
+background:white;
+color:black;
+margin-left:auto;
+}
+
+.timestamp{
+
+font-size:11px;
+opacity:0.6;
+margin-top:4px;
+}
+
+
+/* typing */
+
+.typing{
+
+background:#111;
+
+display:inline-flex;
+
+gap:4px;
+padding:12px;
+border-radius:18px;
+}
+
+.typing span{
+
+width:6px;
+height:6px;
+
+background:white;
+border-radius:50%;
+
+animation:typing 1.5s infinite;
+}
+
+.typing span:nth-child(2){animation-delay:0.2s;}
+.typing span:nth-child(3){animation-delay:0.4s;}
+
+
+/* input */
+
+.input-area{
+
+padding:15px;
+
+border-top:1px solid rgba(255,255,255,0.05);
+}
+
+.input-box{
+
+display:flex;
+
+background:#111;
+
+border-radius:30px;
+
+padding:10px;
+}
+
+.input-box input{
+
+flex:1;
+
+background:none;
+border:none;
+
+color:white;
+font-size:15px;
+
+outline:none;
+padding-left:10px;
+}
+
+.send{
+
+width:36px;
+height:36px;
+
+border-radius:50%;
+
+background:white;
+color:black;
+
+border:none;
+
+cursor:pointer;
+
+transition:0.2s;
+}
+
+.send:hover{
+
+transform:scale(1.1);
+}
+
+
+/* =========================
+ANIMATIONS
+========================= */
+
+@keyframes pulse{
+0%{transform:scale(1);}
+50%{transform:scale(1.08);}
+100%{transform:scale(1);}
+}
+
+@keyframes dotFade{
+0%,100%{opacity:0.2;}
+50%{opacity:1;}
+}
+
+@keyframes loading{
+0%{width:0;}
+100%{width:100%;}
+}
+
+@keyframes fadeUp{
+from{opacity:0; transform:translateY(20px);}
+to{opacity:1; transform:translateY(0);}
+}
+
+@keyframes fadeIn{
+from{opacity:0;}
+to{opacity:1;}
+}
+
+@keyframes messageIn{
+from{opacity:0; transform:translateY(10px);}
+to{opacity:1; transform:translateY(0);}
+}
+
+@keyframes typing{
+0%,100%{opacity:0.2;}
+50%{opacity:1;}
+}
+
+@keyframes nodeGlow{
+from{opacity:0.4;}
+to{opacity:1;}
+}
+
+
+/* =========================
+MOBILE
+========================= */
+
+@media(max-width:768px){
+
+.sidebar{
+display:none;
+}
+
+.messages{
+padding:15px;
+}
+
+}
+
+</style>
+</head>
+<body>
+
+
+<!-- LOADING SCREEN -->
+
+<div id="loadingScreen">
+
+<svg class="brain" viewBox="0 0 200 200">
+
+<line x1="50" y1="60" x2="100" y2="40"/>
+<line x1="100" y1="40" x2="150" y2="60"/>
+<line x1="50" y1="60" x2="50" y2="120"/>
+<line x1="150" y1="60" x2="150" y2="120"/>
+<line x1="50" y1="120" x2="100" y2="150"/>
+<line x1="150" y1="120" x2="100" y2="150"/>
+
+<circle class="node" cx="50" cy="60" r="4"/>
+<circle class="node" cx="100" cy="40" r="4"/>
+<circle class="node" cx="150" cy="60" r="4"/>
+<circle class="node" cx="50" cy="120" r="4"/>
+<circle class="node" cx="150" cy="120" r="4"/>
+<circle class="node" cx="100" cy="150" r="4"/>
+
+</svg>
+
+<div class="edith">EDITH</div>
+
+<div class="dots">
+<div class="dot"></div>
+<div class="dot"></div>
+<div class="dot"></div>
+</div>
+
+</div>
+
+<div class="loading-bar-container">
+<div class="loading-bar"></div>
+</div>
+
+
+
+<!-- CHAT APP -->
+
+<div id="chatApp">
+
+<div class="sidebar">
+<h2>EDITH</h2>
+</div>
+
+<div class="chat-container">
+
+<div class="messages" id="messages">
+
+<div class="message bot">
+Hello! I'm EDITH. How can I help you?
+<div class="timestamp">Now</div>
+</div>
+
+</div>
+
+<div class="input-area">
+
+<div class="input-box">
+
+<input id="input" placeholder="Ask EDITH anything…">
+
+<button class="send" onclick="send()">➤</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+/* LOADING TRANSITION */
+
+setTimeout(()=>{
+
+loadingScreen.style.display="none";
+document.querySelector(".loading-bar-container").style.display="none";
+
+chatApp.style.display="flex";
+
+},4000);
+
+
+
+/* CHAT SYSTEM */
+
+function send(){
+
+let input=document.getElementById("input");
+
+let text=input.value.trim();
+
+if(!text) return;
+
+addMessage(text,"user");
+
+input.value="";
+
+showTyping();
+
+setTimeout(()=>{
+
+removeTyping();
+
+addMessage("This is EDITH responding to: "+text,"bot");
+
+},1500);
+
+}
+
+
+
+function addMessage(text,type){
+
+let msg=document.createElement("div");
+
+msg.className="message "+type;
+
+msg.innerHTML=text+
+'<div class="timestamp">'+time()+'</div>';
+
+messages.appendChild(msg);
+
+scroll();
+
+}
+
+
+function showTyping(){
+
+let typing=document.createElement("div");
+
+typing.className="typing";
+typing.id="typing";
+
+typing.innerHTML="<span></span><span></span><span></span>";
+
+messages.appendChild(typing);
+
+scroll();
+
+}
+
+
+function removeTyping(){
+
+let typing=document.getElementById("typing");
+
+if(typing) typing.remove();
+
+}
+
+
+function scroll(){
+
+messages.scrollTop=messages.scrollHeight;
+
+}
+
+
+function time(){
+
+return new Date().toLocaleTimeString([],{
+hour:'2-digit',
+minute:'2-digit'
+});
+
+}
+
+
+input.addEventListener("keypress",function(e){
+
+if(e.key==="Enter")
+send();
+
+});
+
+</script>
+
+</body>
+</html>
